@@ -1,0 +1,176 @@
+﻿@model List<WebApplication3.Models.Todo>
+@{
+    ViewData["Title"] = "Index";
+}
+
+<!-- Font Awesome pour les icônes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    .todo-done {
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+
+    .todo-late {
+        background-color: #ffebee !important;
+        border-left: 4px solid #f44336;
+    }
+</style>
+
+<div class="container mt-4">
+    <h1><i class="fas fa-tasks"></i> Liste des TODOs</h1>
+    <p>Total: <strong>@ViewBag.count</strong> tâche(s)</p>
+    <hr />
+
+    <div class="mb-3">
+        <a asp-action="Add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter un TODO
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucun TODO enregistré.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Libellé</th>
+                    <th>Description</th>
+                    <th>Date limite</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var todo in Model)
+                {
+                    var rowClass = todo.statut == WebApplication3.Enums.State.DONE ? "todo-done" : "";
+
+                    <tr class="@rowClass">
+                        <td>@todo.libelle</td>
+                        <td>@todo.description</td>
+                        <td>@todo.datelimite</td>
+                        <td>
+                            @if (todo.statut == WebApplication3.Enums.State.TODO)
+                            {
+                                <span class="badge bg-secondary">TODO</span>
+                            }
+                            else if (todo.statut == WebApplication3.Enums.State.DOING)
+                            {
+                                <span class="badge bg-warning text-dark">DOING</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">DONE</span>
+                            }
+                        </td>
+                        <td>
+                            <!-- Bouton Modifier -->
+                            <a asp-action="Edit" asp-route-id="@todo.Id" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+
+                            <!-- Bouton Supprimer avec confirmation -->
+                            <button type="button" class="btn btn-sm btn-danger delete-btn"
+                                    data-id="@todo.Id"
+                                    data-libelle="@todo.libelle">
+                                <i class="fas fa-trash-alt"></i> Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<!-- Modal de confirmation suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> Confirmation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous vraiment supprimer "<strong id="todoLibelle"></strong>" ?</p>
+                <p class="text-danger"><small>Cette action est irréversible.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">
+                    <i class="fas fa-trash-alt"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let todoIdToDelete = null;
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+        // Ouvrir le modal de confirmation
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                todoIdToDelete = this.dataset.id;
+                document.getElementById('todoLibelle').textContent = this.dataset.libelle;
+                deleteModal.show();
+            });
+        });
+
+        // Confirmer la suppression
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (!todoIdToDelete) return;
+
+            // Appel AJAX pour supprimer
+            fetch('@Url.Action("Delete", "Todo")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'id=' + encodeURIComponent(todoIdToDelete)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    deleteModal.hide();
+                    location.reload(); // Recharger la page
+                } else {
+                    alert('Erreur: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Une erreur est survenue');
+            });
+        });
+    </script>
+}

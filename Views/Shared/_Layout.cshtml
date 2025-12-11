@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WebApplication3</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebApplication3.styles.css" asp-append-version="true" />
+
+    <style>
+        body.dark-mode {
+            background-color: #222;
+            color: #e6e6e6;
+        }
+
+        .navbar.dark-mode {
+            background-color: #333 !important;
+        }
+
+        .footer.dark-mode {
+            background-color: #333;
+            color: #e6e6e6;
+        }
+    </style>
+</head>
+<body class="@(Context.Items["theme"]?.ToString() == "dark" ? "dark-mode" : "")">
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-light border-bottom box-shadow mb-3 @(Context.Items["theme"]?.ToString() == "dark" ? "dark-mode" : "")">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Todo" asp-action="Index">TODO App</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Todo" asp-action="Index">Mes Todos</a></li>
+                    </ul>
+
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <button id="themeBtn" class="btn btn-outline-secondary btn-sm">
+                                <i class="fa-solid fa-moon"></i> Thème
+                            </button>
+                        </div>
+
+                        @if (Context.Session.GetString("user") != null)
+                        {
+                            <span class="me-3 fw-bold text-primary">Bonjour, @Context.Session.GetString("user")</span>
+                            <a asp-controller="Auth" asp-action="Logout" class="btn btn-danger btn-sm">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted @(Context.Items["theme"]?.ToString() == "dark" ? "dark-mode" : "")">
+        <div class="container">&copy; 2025 - WebApplication3</div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById("themeBtn")?.addEventListener("click", () => {
+            let newTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+            document.cookie = "theme=" + newTheme + "; path=/";
+            location.reload();
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,8 @@
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\rpswa.dswa.cache.json
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.AssemblyInfoInputs.cache
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.AssemblyInfo.cs
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.csproj.CoreCompileInputs.cache
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.RazorAssemblyInfo.cache
+C:\Users\assus\source\repos\WebApplication3\WebApplication3\obj\Debug\net9.0\WebApplication3.RazorAssemblyInfo.cs
